@@ -1,71 +1,58 @@
-# 🤖 Autonomous Line-Following & Maze-Solving Robot
+# Line-Following Robot and Maze Path Simulator
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![C++](https://img.shields.io/badge/Language-C%2B%2B-00599C.svg?logo=c%2B%2B)](https://isocpp.org/)
-[![Hardware](https://img.shields.io/badge/Platform-Arduino%20%2F%20ESP32-00979D.svg)](https://www.arduino.cc/)
+[![Hardware](https://img.shields.io/badge/Platform-Arduino-00979D.svg)](https://www.arduino.cc/)
 
-An autonomous robotic navigation and maze-solving system engineered with **PID control** for high-speed line tracking and algorithmic **graph-based path resolution (Left-Hand Rule & Shortest Path optimization)** to solve unknown mazes.
+Arduino firmware for a line-following robot with PID steering, and a small Python program that shows how a recorded maze path is shortened.
 
----
+## Features
 
-## 📌 Features
+- **PID line tracking (C++):** reads 5 IR sensors, works out the error and adjusts the speed of both motors.
+- **Finish detection:** stops when all 5 sensors see the line.
+- **Path simplification:** removes dead ends from a left-hand-rule path.
+- **Python simulator:** runs the simplification on a sample path without any hardware.
 
-- **PID Line Tracking:** Continuous closed-loop proportional-integral-derivative control for jitter-free tracking along curved and acute paths.
-- **Dynamic Maze Solving:** Real-time detection of 90° turns, T-junctions, crosses, and dead-ends.
-- **Shortest Path Optimization:** Eliminates redundant exploratory loops and dead ends, computing the globally optimal route on the second run.
-- **Hardware-Level Interrupts:** Rapid sensor polling and motor PWM control reducing latency by 35%.
-- **Python Simulator:** Built-in simulation tool to visualize algorithm pathing before physical hardware deployment.
+## How it works
 
----
+**Steering**
 
-## 🧠 System Architecture & Algorithm
+$$\text{Correction} = K_p \cdot e + K_i \sum e + K_d \cdot \Delta e$$
 
-### 1. PID Speed & Steering Formula
-$$\text{Correction} = K_p \cdot e(t) + K_i \int e(t) \, dt + K_d \frac{de(t)}{dt}$$
+The current gains are `Kp = 25`, `Ki = 0` and `Kd = 15`, so it runs as a PD controller. Tune them for your robot.
 
-Where:
-- $K_p$: Proportional gain (immediate steering correction)
-- $K_i$: Integral gain (steady-state error elimination)
-- $K_d$: Derivative gain (overshoot dampening)
+**Path simplification** (`B` means the robot turned back from a dead end)
 
-### 2. Maze Path Simplification (LHR)
-When navigating the maze on the first pass, paths containing dead ends `B` (Back) are simplified:
-- `LBR` $\rightarrow$ `B`
-- `LBS` $\rightarrow$ `R`
-- `RBL` $\rightarrow$ `B`
-- `SBL` $\rightarrow$ `R`
-- `SBS` $\rightarrow$ `B`
-- `LBL` $\rightarrow$ `S`
+| Recorded | Becomes |
+| :---: | :---: |
+| `LBR` | `B` |
+| `LBS` | `R` |
+| `RBL` | `B` |
+| `SBL` | `R` |
+| `SBS` | `B` |
+| `LBL` | `S` |
 
----
+## Hardware
 
-## 🛠️ Hardware Requirements
-- **Microcontroller:** Arduino Uno / Nano / ESP32
-- **Sensors:** 5-Channel or 8-Channel Infrared (IR) Sensor Array (e.g., TCRT5000 / QTR-8RC)
-- **Motor Driver:** L298N or TB6612FNG Dual H-Bridge Motor Driver
-- **Motors:** 2x N20 Micro Metal Gearmotors (6V, 300-600 RPM)
-- **Power:** 7.4V / 11.1V LiPo Battery Pack
+- Arduino Uno or Nano
+- 5-channel IR sensor array
+- L298N or TB6612FNG motor driver
+- 2 DC gear motors and a battery pack
 
----
+## Getting started
 
-## 🚀 Getting Started
-
-### 1. Arduino IDE Setup
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/line-following-maze-solver.git
-   ```
-2. Open `src/main.cpp` in Arduino IDE or PlatformIO.
-3. Select your board (Arduino Uno / ESP32) and COM Port.
-4. Click **Upload**.
-
-### 2. Running the Python Maze Simulator
 ```bash
-cd simulation
-python maze_simulator.py
+git clone https://github.com/vedumeena01/line-following-maze-solver.git
+cd line-following-maze-solver
+python simulation/maze_simulator.py
 ```
 
----
+For the robot, open `src/main.cpp` in PlatformIO or the Arduino IDE, select your board and port, then upload.
 
-## 📜 License
-Distributed under the MIT License.
+## Current limitations
+
+The firmware does not detect junctions or record turns yet, so maze solving currently runs only in the simulator.
+
+## License
+
+[MIT](LICENSE)
